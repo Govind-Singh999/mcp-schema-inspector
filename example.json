@@ -1,0 +1,18 @@
+{
+  "tools": [
+    {
+      "name": "lookup",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    }
+  ]
+}
