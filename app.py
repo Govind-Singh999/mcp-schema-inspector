@@ -2,11 +2,18 @@
 def run(data):
     findings=[]; names=set()
     for t in data['tools']:
-        name=t.get('name'); schema=t.get('inputSchema',{}); props=schema.get('properties',{})
+        if not isinstance(t,dict):
+            findings.append({'name':None,'valid':False,'errors':['expected tool object']}); continue
+        name=t.get('name'); schema=t.get('inputSchema',{})
         errors=[]
+        if not isinstance(schema,dict):
+            errors.append('expected object schema'); schema={}
+        props=schema.get('properties',{})
         if not isinstance(name,str) or not name or name in names: errors.append('invalid or duplicate name')
         if isinstance(name,str): names.add(name)
-        if schema.get('type')!='object' or not isinstance(props,dict): errors.append('expected object schema'); props={}
+        if schema.get('type')!='object' or not isinstance(props,dict):
+            if 'expected object schema' not in errors: errors.append('expected object schema')
+            props={}
         required=schema.get('required',[])
         if not isinstance(required,list) or any(not isinstance(k,str) or k not in props for k in required): errors.append('invalid required property')
         findings.append({'name':name,'valid':not errors,'errors':errors})
