@@ -1,0 +1,41 @@
+[
+  {
+    "requestCursor": null,
+    "response": {
+      "tools": [
+        {
+          "name": "lookup",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "collection": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "query"
+            ]
+          }
+        }
+      ],
+      "nextCursor": "page-2"
+    }
+  },
+  {
+    "requestCursor": "page-2",
+    "response": {
+      "tools": [
+        {
+          "name": "status",
+          "inputSchema": {
+            "type": "object",
+            "properties": {}
+          }
+        }
+      ]
+    }
+  }
+]
