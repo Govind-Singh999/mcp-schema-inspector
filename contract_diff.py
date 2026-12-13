@@ -4,7 +4,18 @@ from pathlib import Path
 
 
 def _index(manifest):
-    if not isinstance(manifest, dict) or not isinstance(manifest.get('tools'), list):
+    if not isinstance(manifest, dict):
+        raise ValueError('expected a tools array')
+    if 'jsonrpc' in manifest or 'result' in manifest or 'error' in manifest:
+        if (manifest.get('jsonrpc') != '2.0' or 'error' in manifest or
+                'tools' in manifest or 'nextCursor' in manifest or
+                type(manifest.get('id')) not in (str, int) or
+                not isinstance(manifest.get('result'), dict)):
+            raise ValueError('expected a successful JSON-RPC response')
+        manifest = manifest['result']
+    if manifest.get('nextCursor') is not None:
+        raise ValueError('incomplete paginated snapshot; collect all pages first')
+    if not isinstance(manifest.get('tools'), list):
         raise ValueError('expected a tools array')
     indexed = {}
     for tool in manifest['tools']:
