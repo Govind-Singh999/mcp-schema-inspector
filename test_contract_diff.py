@@ -43,5 +43,33 @@ class ContractDiffTests(unittest.TestCase):
                 compare(bad, manifest())
 
 
+    def test_jsonrpc_snapshot(self):
+        envelope = {'jsonrpc': '2.0', 'id': 1, 'result': manifest(tool())}
+        self.assertEqual(compare(manifest(tool()), envelope), [])
+        self.assertEqual(compare(envelope, manifest(tool('new'))),
+                         [{'tool': 'lookup', 'change': 'removed'},
+                          {'tool': 'new', 'change': 'added'}])
+
+    def test_incomplete_snapshot_rejected(self):
+        for value in ('opaque-cursor', '', 0, False):
+            page = dict(manifest(tool()), nextCursor=value)
+            for snapshot in (page, {'jsonrpc': '2.0', 'id': 1, 'result': page}):
+                with self.subTest(snapshot=snapshot), self.assertRaisesRegex(ValueError, 'incomplete'):
+                    compare(manifest(), snapshot)
+        self.assertEqual(compare(dict(manifest(tool()), nextCursor=None), manifest(tool())), [])
+
+    def test_invalid_rpc_response_rejected(self):
+        for bad in (
+            {'jsonrpc': '2.0', 'id': 1, 'error': {'code': -32603}},
+            {'jsonrpc': '1.0', 'id': 1, 'result': manifest()},
+            {'jsonrpc': '2.0', 'result': manifest()},
+            {'jsonrpc': '2.0', 'id': True, 'result': manifest()},
+            {'jsonrpc': '2.0', 'id': 1, 'result': manifest(), 'tools': []},
+            {'jsonrpc': '2.0', 'id': 1, 'result': []},
+        ):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                compare(bad, manifest())
+
+
 if __name__ == '__main__':
     unittest.main()
